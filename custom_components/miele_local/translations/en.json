@@ -1,0 +1,85 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Miele Local",
+        "description": "Connect to your Miele Local Server.",
+        "data": {
+          "ip_address": "IP Address",
+          "port": "Port",
+          "update_interval": "Fallback Poll Interval (seconds)",
+          "api_key": "Bearer API Key (optional)"
+        }
+      },
+      "confirm": {
+        "title": "Miele Local Discovered",
+        "description": "A Miele Local server was discovered at {ip}:{port}. Add it to Home Assistant?"
+      }
+    },
+    "error": {
+      "cannot_connect": "Could not connect to Miele Local Server.",
+      "invalid_auth": "Invalid API key.",
+      "not_miele_local": "Target server is not Miele Local Server.",
+      "unknown": "Unexpected error."
+    },
+    "abort": {
+      "already_configured": "This Miele Local Server is already configured.",
+      "cannot_connect": "Could not connect to the discovered server.",
+      "not_miele_local": "The discovered device is not a Miele Local Server."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Configure Miele Local",
+        "data": {
+          "ip_address": "IP Address",
+          "port": "Port",
+          "update_interval": "Fallback Poll Interval (seconds)",
+          "api_key": "Bearer API Key (optional)"
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "Could not connect to Miele Local Server.",
+      "invalid_auth": "Invalid API key.",
+      "not_miele_local": "Target server is not Miele Local Server."
+    }
+  },
+  "entity": {
+    "sensor": {
+      "server_status": { "name": "Server Status" },
+      "server_version": { "name": "Server Version" },
+      "configured_appliances": { "name": "Configured Appliances" },
+      "status": { "name": "Status" },
+      "program": { "name": "Program" },
+      "phase": { "name": "Phase" },
+      "remaining_time": { "name": "Remaining Time" },
+      "finish_time": { "name": "Finish Time" },
+      "elapsed_time": { "name": "Elapsed Time" },
+      "progress": { "name": "Progress" },
+      "spin_speed": { "name": "Spin Speed" },
+      "current_temperature": { "name": "Temperature" },
+      "target_temperature": { "name": "Target Temperature" },
+      "serial_number": { "name": "Serial Number" },
+      "xkm_module": { "name": "XKM Module" },
+      "remote_control": { "name": "Remote Control" }
+    },
+    "binary_sensor": {
+      "server_connected": { "name": "Connected" },
+      "running": { "name": "Running" },
+      "door": { "name": "Door" },
+      "info_alert": { "name": "Info Alert" },
+      "failure": { "name": "Failure" },
+      "remote_start_ready": { "name": "Remote Start Ready" },
+      "deep_sleep": { "name": "Deep Sleep" }
+    },
+    "button": {
+      "refresh": { "name": "Refresh" },
+      "wakeup": { "name": "Wake Up" },
+      "start": { "name": "Start" },
+      "pause": { "name": "Pause" },
+      "stop": { "name": "Stop" }
+    }
+  }
+}

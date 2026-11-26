@@ -1,0 +1,85 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Miele Local",
+        "description": "Forbind til din Miele Local Server.",
+        "data": {
+          "ip_address": "IP-adresse",
+          "port": "Port",
+          "update_interval": "Opdateringsinterval (sekunder)",
+          "api_key": "Bearer API-nøgle (valgfri)"
+        }
+      },
+      "confirm": {
+        "title": "Miele Local fundet",
+        "description": "En Miele Local-server blev fundet på {ip}:{port}. Vil du tilføje den til Home Assistant?"
+      }
+    },
+    "error": {
+      "cannot_connect": "Kunne ikke forbinde til Miele Local Server.",
+      "invalid_auth": "Ugyldig API-nøgle.",
+      "not_miele_local": "Målet er ikke en Miele Local Server.",
+      "unknown": "Uventet fejl."
+    },
+    "abort": {
+      "already_configured": "Denne Miele Local Server er allerede konfigureret.",
+      "cannot_connect": "Kunne ikke forbinde til den fundne server.",
+      "not_miele_local": "Den fundne enhed er ikke en Miele Local Server."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Konfigurer Miele Local",
+        "data": {
+          "ip_address": "IP-adresse",
+          "port": "Port",
+          "update_interval": "Opdateringsinterval (sekunder)",
+          "api_key": "Bearer API-nøgle (valgfri)"
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "Kunne ikke forbinde til Miele Local Server.",
+      "invalid_auth": "Ugyldig API-nøgle.",
+      "not_miele_local": "Målet er ikke en Miele Local Server."
+    }
+  },
+  "entity": {
+    "sensor": {
+      "server_status": { "name": "Serverstatus" },
+      "server_version": { "name": "Serverversion" },
+      "configured_appliances": { "name": "Tilsluttede maskiner" },
+      "status": { "name": "Status" },
+      "program": { "name": "Program" },
+      "phase": { "name": "Fase" },
+      "remaining_time": { "name": "Resterende tid" },
+      "finish_time": { "name": "Sluttidspunkt" },
+      "elapsed_time": { "name": "Forløbet tid" },
+      "progress": { "name": "Fremskridt" },
+      "spin_speed": { "name": "Centrifugering" },
+      "current_temperature": { "name": "Temperatur" },
+      "target_temperature": { "name": "Måltemperatur" },
+      "serial_number": { "name": "Serienummer" },
+      "xkm_module": { "name": "XKM-modul" },
+      "remote_control": { "name": "Fjernbetjening" }
+    },
+    "binary_sensor": {
+      "server_connected": { "name": "Forbundet" },
+      "running": { "name": "Kører" },
+      "door": { "name": "Låge" },
+      "info_alert": { "name": "Infomeddelelse" },
+      "failure": { "name": "Fejl" },
+      "remote_start_ready": { "name": "Klar til fjernstart" },
+      "deep_sleep": { "name": "Dyb dvale" }
+    },
+    "button": {
+      "refresh": { "name": "Opdater" },
+      "wakeup": { "name": "Væk" },
+      "start": { "name": "Start" },
+      "pause": { "name": "Pause" },
+      "stop": { "name": "Stop" }
+    }
+  }
+}
