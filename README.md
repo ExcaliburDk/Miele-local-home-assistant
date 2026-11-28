@@ -15,9 +15,10 @@ Custom Home Assistant integration for connecting completely locally to your Miel
   - `Program` & `Phase` (active program/phase, with `last_program` attribute)
   - `Remaining Time` (`min`), `Finish Time` (`timestamp`), `Elapsed Time` (`min`), `Progress` (`%`)
   - `Spin Speed` (`rpm`), `Temperature` & `Target Temperature` (when supported)
+  - Statistics & Energy Dashboard: `Total Runs`, `Energy Logged` (`kWh`, `total_increasing`), `Water Logged` (`L`, `total_increasing`)
   - Diagnostics: `Serial Number`, `XKM Module`, `Remote Control`
 - **Binary Sensors per Appliance**:
-  - `Running`, `Door`, `Info Alert`, `Failure`, `Remote Start Ready`, `Deep Sleep`
+  - `Running`, `Door`, `Info Alert`, `Failure`, `Communication Error` (diagnostic, reflects `last_error`), `Remote Start Ready`, `Deep Sleep`
 - **Control Buttons**:
   - `Start`, `Pause`, `Stop`, `Wake Up`, `Refresh`
 - **Translations**: English (`en`) and Danish (`da`).

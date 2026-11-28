@@ -39,6 +39,7 @@ async def async_setup_entry(
             MieleApplianceDoorSensor(coordinator, dev, dev_info),
             MieleApplianceInfoSensor(coordinator, dev, dev_info),
             MieleApplianceFailureSensor(coordinator, dev, dev_info),
+            MieleApplianceCommErrorSensor(coordinator, dev, dev_info),
             MieleApplianceRemoteStartReadySensor(coordinator, dev, dev_info),
             MieleApplianceDeepSleepSensor(coordinator, dev, dev_info),
         ]
@@ -175,3 +176,28 @@ class MieleApplianceDeepSleepSensor(MieleApplianceBaseBinarySensor):
     @property
     def is_on(self) -> bool:
         return bool(self._state().get("DeepSleep"))
+
+
+class MieleApplianceCommErrorSensor(MieleApplianceBaseBinarySensor):
+    _attr_translation_key = "communication_error"
+    _attr_device_class = BinarySensorDeviceClass.PROBLEM
+    _attr_entity_category = EntityCategory.DIAGNOSTIC
+    _attr_icon = "mdi:lan-disconnect"
+
+    def __init__(self, coordinator, device: dict[str, Any], dev_info: dict[str, Any]) -> None:
+        super().__init__(coordinator, device, dev_info)
+        self._attr_unique_id = f"miele_local_{self._device_id}_comm_error"
+
+    @property
+    def is_on(self) -> bool:
+        return bool(self._device().get("last_error"))
+
+    @property
+    def extra_state_attributes(self) -> dict[str, Any]:
+        dev = self._device()
+        return {
+            "last_error": dev.get("last_error"),
+            "last_seen": dev.get("last_seen"),
+            "endpoint": dev.get("endpoint"),
+            "host": dev.get("host"),
+        }

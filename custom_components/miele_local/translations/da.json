@@ -63,7 +63,10 @@
       "target_temperature": { "name": "Måltemperatur" },
       "serial_number": { "name": "Serienummer" },
       "xkm_module": { "name": "XKM-modul" },
-      "remote_control": { "name": "Fjernbetjening" }
+      "remote_control": { "name": "Fjernbetjening" },
+      "total_runs": { "name": "Kørsler i alt" },
+      "energy_logged": { "name": "Registreret energi" },
+      "water_logged": { "name": "Registreret vand" }
     },
     "binary_sensor": {
       "server_connected": { "name": "Forbundet" },
@@ -71,6 +74,7 @@
       "door": { "name": "Låge" },
       "info_alert": { "name": "Infomeddelelse" },
       "failure": { "name": "Fejl" },
+      "communication_error": { "name": "Kommunikationsfejl" },
       "remote_start_ready": { "name": "Klar til fjernstart" },
       "deep_sleep": { "name": "Dyb dvale" }
     },

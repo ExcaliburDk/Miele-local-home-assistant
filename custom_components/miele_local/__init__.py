@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import asyncio
-from datetime import timedelta
+from datetime import datetime, timedelta, timezone
 import json
 import logging
 from typing import Any, Callable
@@ -34,6 +34,16 @@ def build_auth_headers(api_key: str | None) -> dict[str, str]:
     return {"Authorization": f"Bearer {token}"} if token else {}
 
 
+def _event_timestamp_iso(event: dict[str, Any]) -> str | None:
+    """Convert an SSE event timestamp (epoch float or ISO string) to UTC ISO format."""
+    ts = event.get("timestamp")
+    if isinstance(ts, (int, float)):
+        return datetime.fromtimestamp(float(ts), tz=timezone.utc).isoformat()
+    if isinstance(ts, str) and ts.strip():
+        return ts.strip()
+    return None
+
+
 def apply_sse_event(current_data: dict[str, Any] | None, event: dict[str, Any]) -> tuple[dict[str, Any] | None, bool]:
     """Merge an SSE device_update payload into coordinator data.
 
@@ -44,18 +54,23 @@ def apply_sse_event(current_data: dict[str, Any] | None, event: dict[str, Any]) 
 
     devices = [dict(dev) for dev in current_data.get("devices", [])]
     status_info = dict(current_data.get("status") or {})
+    statistics = dict(current_data.get("statistics") or {})
     device_id = event.get("device_id")
     full_device = event.get("device")
     new_state = event.get("state")
+    ts_iso = _event_timestamp_iso(event)
 
     if isinstance(full_device, dict) and full_device.get("device_id") is not None:
         did = full_device["device_id"]
+        merged_device = dict(full_device)
+        if ts_iso and not merged_device.get("last_seen"):
+            merged_device["last_seen"] = ts_iso
         for idx, existing in enumerate(devices):
             if existing.get("device_id") == did:
-                devices[idx] = full_device
-                return {"devices": devices, "status": status_info}, False
-        devices.append(full_device)
-        return {"devices": devices, "status": status_info}, True
+                devices[idx] = merged_device
+                return {"devices": devices, "status": status_info, "statistics": statistics}, False
+        devices.append(merged_device)
+        return {"devices": devices, "status": status_info, "statistics": statistics}, True
 
     if device_id is not None and isinstance(new_state, dict):
         for idx, existing in enumerate(devices):
@@ -63,8 +78,10 @@ def apply_sse_event(current_data: dict[str, Any] | None, event: dict[str, Any]) 
                 updated = dict(existing)
                 updated["state"] = new_state
                 updated["last_error"] = None
+                if ts_iso:
+                    updated["last_seen"] = ts_iso
                 devices[idx] = updated
-                return {"devices": devices, "status": status_info}, False
+                return {"devices": devices, "status": status_info, "statistics": statistics}, False
 
     return current_data, False
 
@@ -81,8 +98,10 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     headers = build_auth_headers(api_key)
     session = async_get_clientsession(hass)
 
+    cached_statistics: dict[int, dict[str, Any]] = {}
+
     async def async_get_data() -> dict[str, Any]:
-        """Fetch /devices and /status from Miele Local Server."""
+        """Fetch /devices, /status, and per-device /statistics from Miele Local Server."""
         try:
             async with asyncio.timeout(15):
                 async with session.get(f"{base_url}/devices", headers=headers) as resp_devices:
@@ -97,14 +116,35 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
                         raise UpdateFailed(f"Status API returned HTTP {resp_status.status}")
                     status_info = await resp_status.json()
 
-                devices_list = (
-                    devices_json.get("devices", devices_json)
-                    if isinstance(devices_json, dict)
-                    else devices_json
+                devices_list = list(
+                    (
+                        devices_json.get("devices", devices_json)
+                        if isinstance(devices_json, dict)
+                        else devices_json
+                    )
+                    or []
                 )
+
+                for dev in devices_list:
+                    did = dev.get("device_id")
+                    if did is None:
+                        continue
+                    try:
+                        async with session.get(
+                            f"{base_url}/devices/{did}/statistics?days=0",
+                            headers=headers,
+                        ) as resp_stats:
+                            if resp_stats.status == 200:
+                                stats_json = await resp_stats.json()
+                                if isinstance(stats_json, dict):
+                                    cached_statistics[did] = stats_json
+                    except Exception:
+                        pass
+
                 return {
-                    "devices": list(devices_list or []),
+                    "devices": devices_list,
                     "status": dict(status_info or {}),
+                    "statistics": dict(cached_statistics),
                 }
         except UpdateFailed:
             raise
@@ -171,10 +211,24 @@ async def sse_listener(
                         except json.JSONDecodeError:
                             continue
 
+                        prev_status = None
+                        did = event.get("device_id")
+                        if did is not None and coordinator.data:
+                            for dev in coordinator.data.get("devices", []):
+                                if dev.get("device_id") == did:
+                                    prev_status = (dev.get("state") or {}).get("Status")
+                                    break
+
                         merged, added = apply_sse_event(coordinator.data, event)
                         if merged is not None and merged is not coordinator.data:
                             coordinator.async_set_updated_data(merged)
-                        if added:
+                        new_status = (event.get("state") or {}).get("Status")
+                        cycle_ended = (
+                            did is not None
+                            and prev_status not in (None, 1, 7, 9)
+                            and new_status in (1, 7, 9)
+                        )
+                        if added or cycle_ended:
                             await coordinator.async_request_refresh()
         except asyncio.CancelledError:
             break

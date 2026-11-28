@@ -14,8 +14,10 @@ from homeassistant.config_entries import ConfigEntry
 from homeassistant.const import (
     PERCENTAGE,
     EntityCategory,
+    UnitOfEnergy,
     UnitOfTemperature,
     UnitOfTime,
+    UnitOfVolume,
 )
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
@@ -126,6 +128,9 @@ async def async_setup_entry(
             MieleApplianceFinishTimeSensor(coordinator, dev, dev_info),
             MieleApplianceElapsedTimeSensor(coordinator, dev, dev_info),
             MieleApplianceProgressSensor(coordinator, dev, dev_info),
+            MieleApplianceTotalRunsSensor(coordinator, dev, dev_info),
+            MieleApplianceEnergyLoggedSensor(coordinator, dev, dev_info),
+            MieleApplianceWaterLoggedSensor(coordinator, dev, dev_info),
             MieleApplianceSerialSensor(coordinator, dev, dev_info),
             MieleApplianceXkmSensor(coordinator, dev, dev_info),
             MieleApplianceRemoteControlSensor(coordinator, dev, dev_info),
@@ -222,6 +227,9 @@ class MieleApplianceBaseSensor(CoordinatorEntity, SensorEntity):
 
     def _state(self) -> dict[str, Any]:
         return self._device().get("state") or {}
+
+    def _statistics(self) -> dict[str, Any]:
+        return ((self.coordinator.data or {}).get("statistics") or {}).get(self._device_id) or {}
 
 
 class MieleApplianceStatusSensor(MieleApplianceBaseSensor):
@@ -473,3 +481,72 @@ class MieleApplianceRemoteControlSensor(MieleApplianceBaseSensor):
     @property
     def native_value(self) -> str | None:
         return format_enum_label(self._state().get("DecodedRemoteControl"))
+
+
+class MieleApplianceTotalRunsSensor(MieleApplianceBaseSensor):
+    _attr_translation_key = "total_runs"
+    _attr_state_class = SensorStateClass.TOTAL_INCREASING
+    _attr_icon = "mdi:counter"
+
+    def __init__(self, coordinator, device: dict[str, Any], dev_info: dict[str, Any]) -> None:
+        super().__init__(coordinator, device, dev_info)
+        self._attr_unique_id = f"miele_local_{self._device_id}_total_runs"
+
+    @property
+    def native_value(self) -> int | None:
+        val = self._statistics().get("total_runs")
+        return int(val) if val is not None else None
+
+    @property
+    def extra_state_attributes(self) -> dict[str, Any]:
+        stats = self._statistics()
+        return {
+            "completed_runs": stats.get("completed_runs"),
+            "aborted_runs": stats.get("aborted_runs"),
+            "failed_runs": stats.get("failed_runs"),
+            "total_duration_minutes": stats.get("total_duration_minutes"),
+            "avg_duration_minutes": stats.get("avg_duration_minutes"),
+        }
+
+
+class MieleApplianceEnergyLoggedSensor(MieleApplianceBaseSensor):
+    _attr_translation_key = "energy_logged"
+    _attr_device_class = SensorDeviceClass.ENERGY
+    _attr_native_unit_of_measurement = UnitOfEnergy.KILO_WATT_HOUR
+    _attr_state_class = SensorStateClass.TOTAL_INCREASING
+    _attr_suggested_display_precision = 2
+    _attr_icon = "mdi:lightning-bolt"
+
+    def __init__(self, coordinator, device: dict[str, Any], dev_info: dict[str, Any]) -> None:
+        super().__init__(coordinator, device, dev_info)
+        self._attr_unique_id = f"miele_local_{self._device_id}_energy_logged"
+
+    @property
+    def native_value(self) -> float | None:
+        val = self._statistics().get("total_energy_kwh")
+        return float(val) if val is not None else None
+
+    @property
+    def extra_state_attributes(self) -> dict[str, Any]:
+        stats = self._statistics()
+        return {
+            "program_estimates": stats.get("program_estimates") or {},
+        }
+
+
+class MieleApplianceWaterLoggedSensor(MieleApplianceBaseSensor):
+    _attr_translation_key = "water_logged"
+    _attr_device_class = SensorDeviceClass.WATER
+    _attr_native_unit_of_measurement = UnitOfVolume.LITERS
+    _attr_state_class = SensorStateClass.TOTAL_INCREASING
+    _attr_suggested_display_precision = 1
+    _attr_icon = "mdi:water"
+
+    def __init__(self, coordinator, device: dict[str, Any], dev_info: dict[str, Any]) -> None:
+        super().__init__(coordinator, device, dev_info)
+        self._attr_unique_id = f"miele_local_{self._device_id}_water_logged"
+
+    @property
+    def native_value(self) -> float | None:
+        val = self._statistics().get("total_water_litres")
+        return float(val) if val is not None else None

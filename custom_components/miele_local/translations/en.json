@@ -63,7 +63,10 @@
       "target_temperature": { "name": "Target Temperature" },
       "serial_number": { "name": "Serial Number" },
       "xkm_module": { "name": "XKM Module" },
-      "remote_control": { "name": "Remote Control" }
+      "remote_control": { "name": "Remote Control" },
+      "total_runs": { "name": "Total Runs" },
+      "energy_logged": { "name": "Energy Logged" },
+      "water_logged": { "name": "Water Logged" }
     },
     "binary_sensor": {
       "server_connected": { "name": "Connected" },
@@ -71,6 +74,7 @@
       "door": { "name": "Door" },
       "info_alert": { "name": "Info Alert" },
       "failure": { "name": "Failure" },
+      "communication_error": { "name": "Communication Error" },
       "remote_start_ready": { "name": "Remote Start Ready" },
       "deep_sleep": { "name": "Deep Sleep" }
     },
