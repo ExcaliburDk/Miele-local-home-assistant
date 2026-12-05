@@ -160,3 +160,30 @@ def test_python_syntax_all_component_files():
     for py_file in COMP.glob("*.py"):
         py_compile.compile(str(py_file), doraise=True)
     assert sys.version_info >= (3, 11)
+
+
+def test_brand_assets_valid_png_and_dimensions():
+    import struct
+
+    brand_dir = COMP / "brand"
+    expected_icons = {
+        "icon.png": (256, 256),
+        "icon@2x.png": (512, 512),
+    }
+    for fname, (exp_w, exp_h) in expected_icons.items():
+        data = (brand_dir / fname).read_bytes()
+        assert data[:8] == b"\x89PNG\r\n\x1a\n"
+        w, h = struct.unpack(">II", data[16:24])
+        assert (w, h) == (exp_w, exp_h)
+
+    for fname, min_h, max_h in (
+        ("logo.png", 128, 256),
+        ("logo@2x.png", 256, 512),
+        ("dark_logo.png", 128, 256),
+        ("dark_logo@2x.png", 256, 512),
+    ):
+        data = (brand_dir / fname).read_bytes()
+        assert data[:8] == b"\x89PNG\r\n\x1a\n"
+        w, h = struct.unpack(">II", data[16:24])
+        assert min_h <= h <= max_h
+        assert w > h
